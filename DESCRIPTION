@@ -1,0 +1,23 @@
+Package: eAlpha101
+Title: 101 Quantitative Alpha Factors for Multi-Asset Backtesting
+Version: 0.1
+Authors@R: 
+    person("Yishuo", "Deng", , "dengyishuo@163.com", role = c("aut", "cre"))
+Description: Implements 101 standard quantitative alpha factors for stocks and futures.
+    Optimized with eTTR, xts, and data.table for high performance.
+    Designed to work seamlessly with eFactor for IC, quantile sorting, and long-short analysis.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
+Imports:
+    eTTR,
+    xts,
+    data.table,
+    dplyr,
+    runner,
+    tibble,
+    stats
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3

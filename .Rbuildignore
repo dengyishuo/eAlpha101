@@ -1,0 +1,33 @@
+# RStudio project files
+^eAlpha101\.Rproj$
+^\.Rproj\.user$
+
+# R session temporary files
+^\.Rhistory$
+^\.RData$
+
+# Compiled objects
+^.*\.o$
+^.*\.so$
+^.*\.dll$
+
+# Documentation generation temp files
+^\.Rd2pdf$
+
+# Package build output
+^.*\.tar\.gz$
+
+# Git files
+^\.git$
+^\.gitignore$
+
+# README source (if using Rmd)
+^README\.Rmd$
+^README\.html$
+
+# Development directories
+^dev$
+^scratch$
+
+# Unit test helper (if present)
+^tests/testthat\.R$
