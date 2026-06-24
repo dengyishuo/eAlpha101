@@ -3,7 +3,7 @@
 #' Formula:
 #'   -1 * correlation(rank(open), rank(volume), 10)
 #'
-#' @param data A data frame with columns: code, date, open, volume.
+#' @param mkt_data A data frame with columns: code, date, open, volume.
 #' @param open_col Name of open price column (default "open").
 #' @param volume_col Name of volume column (default "volume").
 #' @param append If TRUE, append alpha column; if FALSE, return code, date, alpha.
@@ -12,36 +12,33 @@
 #' @export
 #'
 #' @examples
-#' \dontrun{
-#' df <- data.frame(
-#'   code = rep(c("A", "B"), each = 100),
-#'   date = rep(seq.Date(Sys.Date() - 99, Sys.Date(), by = "day"), 2),
-#'   open = rnorm(200, 100, 10),
-#'   volume = rnorm(200, 1e6, 2e5)
-#' )
-#' df <- add_alpha003(df, append = TRUE)
-#' head(df)
-#' }
-add_alpha003 <- function(data,
+#' data(alpha_sim_data)
+#' result <- add_alpha003(alpha_sim_data)
+add_alpha003 <- function(mkt_data,
                          open_col = "open",
                          volume_col = "volume",
                          append = TRUE,
                          output = c("tibble", "data.frame")) {
+  # ── Validate output argument ───────────────────────────────────────────────
   output <- match.arg(output)
 
-  res <- data %>%
+  # ── Compute cross-sectional ranks, then rolling correlation ───────────────
+  res <- mkt_data %>%
     dplyr::arrange(code, date) %>%
     dplyr::group_by(date) %>%
     dplyr::mutate(
-      rank_open = cs_rank(.data[[open_col]]),
-      rank_vol = cs_rank(.data[[volume_col]])
+      rank_open = cs_rank(.data[[open_col]]),   # cross-sectional rank of open price
+      rank_vol  = cs_rank(.data[[volume_col]])  # cross-sectional rank of volume
     ) %>%
     dplyr::ungroup() %>%
     dplyr::group_by(code) %>%
-    dplyr::mutate(alpha003 = -1 * correlation(rank_open, rank_vol, 10)) %>%
+    dplyr::mutate(alpha003 = -1 * correlation(rank_open, rank_vol, 10)) %>% # negate: high corr = low alpha
     dplyr::ungroup() %>%
     dplyr::select(-rank_open, -rank_vol)
 
+  # ── Optionally slim output ─────────────────────────────────────────────────
   if (!append) res <- res %>% dplyr::select(code, date, alpha003)
+
+  # ── Return in requested format ─────────────────────────────────────────────
   if (output == "data.frame") as.data.frame(res) else tibble::as_tibble(res)
 }

@@ -5,14 +5,14 @@
 \title{Add Alpha #004 Factor}
 \usage{
 add_alpha004(
-  data,
+  mkt_data,
   low_col = "low",
   append = TRUE,
   output = c("tibble", "data.frame")
 )
 }
 \arguments{
-\item{data}{A data frame with columns: code, date, low.}
+\item{mkt_data}{A data frame with columns: code, date, low.}
 
 \item{low_col}{Name of low price column (default "low").}
 
@@ -28,13 +28,6 @@ Formula:
 -1 * Ts_Rank(rank(low), 9)
 }
 \examples{
-\dontrun{
-df <- data.frame(
-  code = rep(c("A", "B"), each = 100),
-  date = rep(seq.Date(Sys.Date() - 99, Sys.Date(), by = "day"), 2),
-  low = rnorm(200, 95, 10)
-)
-df <- add_alpha004(df, append = TRUE)
-head(df)
-}
+data(alpha_sim_data)
+result <- add_alpha004(alpha_sim_data)
 }

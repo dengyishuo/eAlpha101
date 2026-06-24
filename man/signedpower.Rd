@@ -18,9 +18,3 @@ Numeric vector with signed power transformation.
 Compute \verb{sign(x) * |x|^a}. For integer \code{a} this is the standard power,
 but negative values are allowed.
 }
-\examples{
-\donttest{
-signedpower(c(-2, 3), 2) # returns c(-4, 9)
-signedpower(c(-2, 3), 0.5) # returns c(-1.414, 1.732)
-}
-}

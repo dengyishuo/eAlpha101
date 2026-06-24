@@ -5,7 +5,7 @@
 \title{Add Alpha #002 Factor}
 \usage{
 add_alpha002(
-  data,
+  mkt_data,
   volume_col = "volume",
   close_col = "close",
   open_col = "open",
@@ -14,7 +14,7 @@ add_alpha002(
 )
 }
 \arguments{
-\item{data}{A data frame with columns: code, date, volume, close, open.}
+\item{mkt_data}{A data frame with columns: code, date, volume, close, open.}
 
 \item{volume_col}{Name of volume column (default "volume").}
 
@@ -34,15 +34,6 @@ Formula:
 -1 * correlation(rank(delta(log(volume), 2)), rank((close - open) / open), 6)
 }
 \examples{
-\dontrun{
-df <- data.frame(
-  code = rep(c("A", "B"), each = 100),
-  date = rep(seq.Date(Sys.Date() - 99, Sys.Date(), by = "day"), 2),
-  volume = rnorm(200, 1e6, 2e5),
-  close = rnorm(200, 100, 10),
-  open = rnorm(200, 100, 10)
-)
-df <- add_alpha002(df, append = TRUE)
-head(df)
-}
+data(alpha_sim_data)
+result <- add_alpha002(alpha_sim_data)
 }

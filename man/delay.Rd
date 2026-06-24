@@ -17,8 +17,3 @@ A vector of the same length as \code{x} with the first \code{d} elements set to 
 \description{
 Shift a vector by \code{d} periods. Positive \code{d} looks back.
 }
-\examples{
-\donttest{
-delay(1:10, 2)
-}
-}

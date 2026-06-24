@@ -7,20 +7,15 @@
 ts_argmax(x, d)
 }
 \arguments{
-\item{x}{A numeric vector (time series).}
+\item{x}{numeric vector}
 
-\item{d}{Window length (integer).}
+\item{d}{window length (integer)}
 }
 \value{
-Integer vector: the lag (in days) of the maximum value in the window.
+Numeric vector: the lag (in days) of the maximum value in the window.
 If there are ties, the earliest (most distant) maximum is reported.
 }
 \description{
 For each time point, returns how many days ago the maximum occurred within
 the trailing \code{d} days. The current day is position 0, yesterday is 1, etc.
-}
-\examples{
-\donttest{
-ts_argmax(c(1, 3, 2, 5, 4), 3) # returns NA, NA, 1, 0, 1
-}
 }

@@ -17,6 +17,3 @@ NAs are preserved.
 Compute the percentile rank of each element across the cross-section
 (i.e., within the same time period). Missing values are preserved.
 }
-\examples{
-cs_rank(c(10, 20, 30, NA, 20))
-}

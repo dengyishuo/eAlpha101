@@ -1,7 +1,7 @@
 #' Time-series rank
 #'
 #' Compute the percentile rank of the current observation within the trailing `d` observations.
-#' Values are in [0,1].
+#' Values are in \[0,1\].
 #'
 #' @param x numeric vector
 #' @param d window length (integer)

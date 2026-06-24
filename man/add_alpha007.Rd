@@ -5,7 +5,7 @@
 \title{Add Alpha #007 Factor}
 \usage{
 add_alpha007(
-  data,
+  mkt_data,
   adv20_col = "adv20",
   volume_col = "volume",
   close_col = "close",
@@ -14,7 +14,7 @@ add_alpha007(
 )
 }
 \arguments{
-\item{data}{A data frame with columns: code, date, adv20, volume, close.}
+\item{mkt_data}{A data frame with columns: code, date, adv20, volume, close.}
 
 \item{adv20_col}{Name of adv20 column (default "adv20").}
 
@@ -34,15 +34,6 @@ Formula:
 ((adv20 < volume) ? ((-1 * ts_rank(abs(delta(close, 7)), 60)) * sign(delta(close, 7))) : (-1 * 1))
 }
 \examples{
-\dontrun{
-df <- data.frame(
-  code = rep(c("A", "B"), each = 100),
-  date = rep(seq.Date(Sys.Date() - 99, Sys.Date(), by = "day"), 2),
-  adv20 = rnorm(200, 1e6, 2e5),
-  volume = rnorm(200, 1e6, 2e5),
-  close = rnorm(200, 100, 10)
-)
-df <- add_alpha007(df, append = TRUE)
-head(df)
-}
+data(alpha_sim_data)
+result <- add_alpha007(alpha_sim_data)
 }

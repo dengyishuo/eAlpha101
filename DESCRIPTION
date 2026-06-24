@@ -7,17 +7,24 @@ Description: Implements 101 standard quantitative alpha factors for stocks and f
     Optimized with eTTR, xts, and data.table for high performance.
     Designed to work seamlessly with eFactor for IC, quantile sorting, and long-short analysis.
 License: MIT + file LICENSE
+Depends: R (>= 2.10)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
 Imports:
     eTTR,
     xts,
+    zoo,
     data.table,
     dplyr,
     runner,
     tibble,
     stats
 Suggests:
+    knitr,
+    rmarkdown,
+    eFactorCraft,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
+LazyData: true

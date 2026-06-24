@@ -5,7 +5,7 @@
 \title{Add Alpha #001 Factor}
 \usage{
 add_alpha001(
-  data,
+  mkt_data,
   close_col = "close",
   returns_col = "returns",
   append = TRUE,
@@ -13,7 +13,7 @@ add_alpha001(
 )
 }
 \arguments{
-\item{data}{A data frame containing the required columns.}
+\item{mkt_data}{A data frame containing the required columns.}
 
 \item{close_col}{Name of the close price column (default "close").}
 
@@ -32,15 +32,6 @@ Formula:
 (rank(Ts_ArgMax(SignedPower(((returns < 0) ? stddev(returns, 20) : close), 2), 5)) - 0.5)
 }
 \examples{
-\dontrun{
-library(dplyr)
-df <- data.frame(
-  code = rep(c("A", "B"), each = 100),
-  date = rep(seq.Date(Sys.Date() - 99, Sys.Date(), by = "day"), 2),
-  close = rnorm(200, 100, 10),
-  returns = rnorm(200, 0, 0.02)
-)
-df <- add_alpha001(df, append = TRUE)
-head(df)
-}
+data(alpha_sim_data)
+result <- add_alpha001(alpha_sim_data)
 }

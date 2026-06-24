@@ -22,9 +22,10 @@
 
 #' @import eTTR
 #' @importFrom xts xts as.xts
+#' @importFrom zoo rollapply
 #' @importFrom data.table data.table setDT := frollmean frollsum
+#' @importFrom dplyr %>% all_of
 #' @importFrom stats sd cor
-#' @importFrom dplyr %>%
 #' @import runner
 #' @import tibble
 NULL

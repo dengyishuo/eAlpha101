@@ -21,10 +21,3 @@ data exist.
 Compute the Pearson correlation between \code{x} and \code{y} over the trailing \code{d}
 observations.
 }
-\examples{
-\donttest{
-x <- rnorm(100)
-y <- x + rnorm(100)
-correlation(x, y, 20)
-}
-}

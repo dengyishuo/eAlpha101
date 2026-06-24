@@ -7,9 +7,9 @@
 ts_stddev(x, d)
 }
 \arguments{
-\item{x}{A numeric vector (time series).}
+\item{x}{numeric vector}
 
-\item{d}{Window length (integer).}
+\item{d}{window length (integer)}
 }
 \description{
 Rolling standard deviation

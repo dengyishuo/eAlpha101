@@ -17,8 +17,3 @@ A numeric vector of the same length as \code{x}.
 \description{
 Compute \code{x[t] - x[t-d]}.
 }
-\examples{
-\donttest{
-delta(1:10, 2)
-}
-}

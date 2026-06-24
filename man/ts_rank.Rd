@@ -7,17 +7,14 @@
 ts_rank(x, d)
 }
 \arguments{
-\item{x}{A numeric vector (time series).}
+\item{x}{numeric vector}
 
-\item{d}{Window length (integer).}
+\item{d}{window length (integer)}
 }
 \value{
-Numeric vector of the same length as \code{x}.
+numeric vector of same length
 }
 \description{
-Rolling window rank expressed as a percentile in \eqn{[0,1]}.
-1 means the current value is the largest in the window.
-}
-\examples{
-ts_rank(1:10, 5)
+Compute the percentile rank of the current observation within the trailing \code{d} observations.
+Values are in [0,1].
 }

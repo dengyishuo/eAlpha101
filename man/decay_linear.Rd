@@ -19,8 +19,3 @@ data exist.
 Weighted average of the trailing \code{d} observations with weights decreasing
 linearly: \verb{d, d-1, ..., 1}. The weights are normalized to sum to 1.
 }
-\examples{
-\donttest{
-decay_linear(1:10, 4)
-}
-}

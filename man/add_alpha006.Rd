@@ -5,7 +5,7 @@
 \title{Add Alpha #006 Factor}
 \usage{
 add_alpha006(
-  data,
+  mkt_data,
   open_col = "open",
   volume_col = "volume",
   append = TRUE,
@@ -13,7 +13,7 @@ add_alpha006(
 )
 }
 \arguments{
-\item{data}{A data frame with columns: code, date, open, volume.}
+\item{mkt_data}{A data frame with columns: code, date, open, volume.}
 
 \item{open_col}{Name of open price column (default "open").}
 
@@ -31,14 +31,6 @@ Formula:
 -1 * correlation(open, volume, 10)
 }
 \examples{
-\dontrun{
-df <- data.frame(
-  code = rep(c("A", "B"), each = 100),
-  date = rep(seq.Date(Sys.Date() - 99, Sys.Date(), by = "day"), 2),
-  open = rnorm(200, 100, 10),
-  volume = rnorm(200, 1e6, 2e5)
-)
-df <- add_alpha006(df, append = TRUE)
-head(df)
-}
+data(alpha_sim_data)
+result <- add_alpha006(alpha_sim_data)
 }

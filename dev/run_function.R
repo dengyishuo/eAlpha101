@@ -1,3 +1,5 @@
+data("alpha_sim_data")
+
 # 计算收益率
 alpha_sim_data <- alpha_sim_data %>%
   group_by(code) %>%

@@ -18,8 +18,3 @@ A numeric vector of the same length as \code{x}, rescaled.
 Rescale \code{x} so that \code{sum(abs(x)) = a}. This is the \code{scale} operator used in
 the WorldQuant formulas (not to be confused with \code{base::scale}).
 }
-\examples{
-\donttest{
-scale_alpha(c(2, -2, 1), a = 1) # returns c(0.4, -0.4, 0.2)
-}
-}

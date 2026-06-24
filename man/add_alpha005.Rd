@@ -5,7 +5,7 @@
 \title{Add Alpha #005 Factor}
 \usage{
 add_alpha005(
-  data,
+  mkt_data,
   open_col = "open",
   vwap_col = "vwap",
   close_col = "close",
@@ -14,7 +14,7 @@ add_alpha005(
 )
 }
 \arguments{
-\item{data}{A data frame with columns: code, date, open, vwap, close.}
+\item{mkt_data}{A data frame with columns: code, date, open, vwap, close.}
 
 \item{open_col}{Name of open price column (default "open").}
 
@@ -34,15 +34,6 @@ Formula:
 rank((open - (sum(vwap, 10) / 10))) * (-1 * abs(rank((close - vwap))))
 }
 \examples{
-\dontrun{
-df <- data.frame(
-  code = rep(c("A", "B"), each = 100),
-  date = rep(seq.Date(Sys.Date() - 99, Sys.Date(), by = "day"), 2),
-  open = rnorm(200, 100, 10),
-  vwap = rnorm(200, 100, 10),
-  close = rnorm(200, 100, 10)
-)
-df <- add_alpha005(df, append = TRUE)
-head(df)
-}
+data(alpha_sim_data)
+result <- add_alpha005(alpha_sim_data)
 }

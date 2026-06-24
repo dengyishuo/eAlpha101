@@ -1,0 +1,545 @@
+---
+title: "eAlpha101 使用手册"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+vignette: >
+  %\VignetteIndexEntry{eAlpha101 使用手册}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>",
+  eval     = FALSE
+)
+```
+
+# 简介
+
+**eAlpha101** 实现了 WorldQuant 101 个经典量化 Alpha 因子，基于 `eTTR`、`xts`、`data.table` 高性能计算，可与 `eFactorCraft`（因子预处理/评价）、`eBacktestCraft`（策略回测）无缝衔接。
+
+所有函数以 `add_alpha` 为前缀，接受**长格式面板数据**，追加因子列后返回原数据框。
+
+## 安装
+
+```{r install}
+devtools::install("/path/to/eAlpha101", upgrade = FALSE)
+```
+
+## 内置数据集
+
+```{r load_data}
+library(eAlpha101)
+
+# alpha_sim_data：50 只股票，2010-2011，含完整字段
+data("alpha_sim_data")
+str(alpha_sim_data)
+```
+
+**字段说明**：
+
+| 列名 | 类型 | 说明 |
+|------|------|------|
+| `code` | chr | 股票代码 |
+| `date` | Date | 交易日期 |
+| `open` | num | 开盘价 |
+| `high` | num | 最高价 |
+| `low` | num | 最低价 |
+| `close` | num | 收盘价 |
+| `volume` | num | 成交量 |
+| `vwap` | num | 成交量加权平均价 |
+| `returns` | num | 日收益率 |
+| `adv20` | num | 20日均量（前20日滚动平均成交量） |
+| `IndClass` | chr | 行业分类（SectorA-SectorE） |
+| `cap` | num | 市值 |
+
+## 通用参数
+
+所有 `add_alpha*()` 函数均支持以下参数：
+
+| 参数 | 说明 | 默认值 |
+|------|------|--------|
+| `mkt_data` | 输入长格式面板数据 | — |
+| `append` | 是否追加到原数据 | `TRUE` |
+| `output` | 返回格式：`"tibble"` 或 `"data.frame"` | `"tibble"` |
+| `*_col` | 各价格/成交量列的列名（见各函数文档） | 各有默认 |
+
+---
+
+# 基础 Alpha（001-030）
+
+这些因子仅需 OHLCV + vwap + returns 基本字段，直接使用 `alpha_sim_data` 即可运行。
+
+## Alpha 001 — 条件波动率排名
+
+**公式**：`rank(Ts_ArgMax(SignedPower((returns<0 ? stddev(returns,20) : close), 2), 5)) - 0.5`
+
+**逻辑**：下跌时用收益率波动率，上涨时用价格，选取过去 5 日最大值时间点排名。
+
+**必需列**：`close`、`returns`
+
+```{r alpha001}
+data("alpha_sim_data")
+df <- add_alpha001(alpha_sim_data)
+head(df[!is.na(df$alpha001), c("date", "code", "alpha001")])
+```
+
+## Alpha 002 — 量价相关性反转
+
+**公式**：`-1 * correlation(rank(delta(log(volume),2)), rank((close-open)/open), 6)`
+
+**逻辑**：6 日成交量变化率与价格振幅的相关性取反，量价同升反转信号。
+
+**必需列**：`close`、`open`、`volume`
+
+```{r alpha002}
+df <- add_alpha002(alpha_sim_data)
+```
+
+## Alpha 003 — 开盘量价反转
+
+**公式**：`-1 * correlation(rank(open), rank(volume), 10)`
+
+**逻辑**：开盘价与成交量的 10 日截面相关性取反。
+
+**必需列**：`open`、`volume`
+
+```{r alpha003}
+df <- add_alpha003(alpha_sim_data)
+```
+
+## Alpha 004 — 低价时序排名
+
+**公式**：`-1 * Ts_Rank(rank(low), 9)`
+
+**必需列**：`low`
+
+```{r alpha004}
+df <- add_alpha004(alpha_sim_data)
+```
+
+## Alpha 005 — 开盘偏离 VWAP
+
+**公式**：`rank(open - sum(vwap,10)/10) * (-1 * abs(rank(close - vwap)))`
+
+**逻辑**：开盘偏离均值越大、收盘偏离 VWAP 越大，信号越强。
+
+**必需列**：`open`、`close`、`vwap`
+
+```{r alpha005}
+df <- add_alpha005(alpha_sim_data)
+```
+
+## Alpha 006-010
+
+```{r alpha006_010}
+# Alpha 006：开盘与成交量负相关
+df <- add_alpha006(alpha_sim_data)   # 必需: open, volume
+
+# Alpha 007：成交量放量 + 价格动量条件
+df <- add_alpha007(alpha_sim_data)   # 必需: close, volume, adv20
+
+# Alpha 008：开盘收益率交叉项
+df <- add_alpha008(alpha_sim_data)   # 必需: open, returns
+
+# Alpha 009：价格变化方向条件
+df <- add_alpha009(alpha_sim_data)   # 必需: close
+
+# Alpha 010：价格变化排名（009 的截面排名版）
+df <- add_alpha010(alpha_sim_data)   # 必需: close
+```
+
+## Alpha 011-020
+
+```{r alpha011_020}
+df <- add_alpha011(alpha_sim_data)   # 必需: close, volume, vwap
+df <- add_alpha012(alpha_sim_data)   # 必需: close, volume
+df <- add_alpha013(alpha_sim_data)   # 必需: close, volume
+df <- add_alpha014(alpha_sim_data)   # 必需: open, returns, volume
+df <- add_alpha015(alpha_sim_data)   # 必需: high, volume
+df <- add_alpha016(alpha_sim_data)   # 必需: high, volume
+df <- add_alpha017(alpha_sim_data)   # 必需: close, volume
+df <- add_alpha018(alpha_sim_data)   # 必需: close, open
+df <- add_alpha019(alpha_sim_data)   # 必需: close, returns
+df <- add_alpha020(alpha_sim_data)   # 必需: close, high, low, open
+```
+
+## Alpha 021-030
+
+```{r alpha021_030}
+df <- add_alpha021(alpha_sim_data)   # 必需: close, volume
+df <- add_alpha022(alpha_sim_data)   # 必需: close, high, volume
+df <- add_alpha023(alpha_sim_data)   # 必需: high
+df <- add_alpha024(alpha_sim_data)   # 必需: close
+df <- add_alpha025(alpha_sim_data)   # 必需: close, high, returns, volume, vwap
+df <- add_alpha026(alpha_sim_data)   # 必需: high, volume
+df <- add_alpha027(alpha_sim_data)   # 必需: volume, vwap
+df <- add_alpha028(alpha_sim_data)   # 必需: close, high, low, volume
+df <- add_alpha029(alpha_sim_data)   # 必需: close, returns
+df <- add_alpha030(alpha_sim_data)   # 必需: close, volume
+```
+
+---
+
+# 中级 Alpha（031-060）
+
+## Alpha 031-040
+
+```{r alpha031_040}
+df <- add_alpha031(alpha_sim_data)   # 必需: close, low, volume
+df <- add_alpha032(alpha_sim_data)   # 必需: close, vwap
+df <- add_alpha033(alpha_sim_data)   # 必需: close, open
+df <- add_alpha034(alpha_sim_data)   # 必需: close, returns
+df <- add_alpha035(alpha_sim_data)   # 必需: close, high, low, returns, volume
+df <- add_alpha036(alpha_sim_data)   # 必需: close, open, returns, volume, vwap
+df <- add_alpha037(alpha_sim_data)   # 必需: close, open
+df <- add_alpha038(alpha_sim_data)   # 必需: close, open
+df <- add_alpha039(alpha_sim_data)   # 必需: close, returns, volume
+df <- add_alpha040(alpha_sim_data)   # 必需: high, volume
+```
+
+## Alpha 041-050
+
+```{r alpha041_050}
+df <- add_alpha041(alpha_sim_data)   # 必需: high, low, vwap
+df <- add_alpha042(alpha_sim_data)   # 必需: close, vwap
+df <- add_alpha043(alpha_sim_data)   # 必需: close, volume
+df <- add_alpha044(alpha_sim_data)   # 必需: high, volume
+df <- add_alpha045(alpha_sim_data)   # 必需: close, volume
+df <- add_alpha046(alpha_sim_data)   # 必需: close
+df <- add_alpha047(alpha_sim_data)   # 必需: close, high, volume, vwap
+# add_alpha048 不存在（编号跳过）
+df <- add_alpha049(alpha_sim_data)   # 必需: close
+df <- add_alpha050(alpha_sim_data)   # 必需: volume, vwap
+```
+
+## Alpha 051-060
+
+```{r alpha051_060}
+df <- add_alpha051(alpha_sim_data)   # 必需: close
+df <- add_alpha052(alpha_sim_data)   # 必需: low, returns, volume
+df <- add_alpha053(alpha_sim_data)   # 必需: close, high, low
+df <- add_alpha054(alpha_sim_data)   # 必需: close, high, low, open
+df <- add_alpha055(alpha_sim_data)   # 必需: close, high, low, volume
+df <- add_alpha056(alpha_sim_data)   # 必需: cap, returns
+df <- add_alpha057(alpha_sim_data)   # 必需: close, vwap
+df <- add_alpha058(alpha_sim_data)   # 必需: volume, vwap, industry（行业列）
+df <- add_alpha059(alpha_sim_data)   # 必需: volume, vwap, industry
+df <- add_alpha060(alpha_sim_data)   # 必需: close, high, low, volume
+```
+
+> **注意**：Alpha 056 需要 `cap`（市值）列；Alpha 058/059 需要 `industry`（行业）列，`alpha_sim_data` 的对应列名为 `IndClass`，需用 `industry_col = "IndClass"` 参数指定。
+
+---
+
+# 行业中性化 Alpha（058-080）
+
+部分 Alpha 因子涉及**行业中性化**，需要指定行业列名。`alpha_sim_data` 中行业列为 `IndClass`。
+
+## 行业中性化示例
+
+```{r industry_neutral}
+# Alpha 058：行业内量价相关排名
+df <- add_alpha058(alpha_sim_data, industry_col = "IndClass")
+
+# Alpha 059：行业内量价相关时序排名
+df <- add_alpha059(alpha_sim_data, industry_col = "IndClass")
+
+# Alpha 063：行业中性化 VWAP delta
+df <- add_alpha063(alpha_sim_data, industry_col = "IndClass")
+
+# Alpha 067：行业中性化高价排名
+df <- add_alpha067(alpha_sim_data, industry_col = "IndClass")
+
+# Alpha 069：行业中性化 VWAP 5日最大 delta
+df <- add_alpha069(alpha_sim_data, industry_col = "IndClass")
+
+# Alpha 070：VWAP delta 截面排名
+df <- add_alpha070(alpha_sim_data, industry_col = "IndClass")
+
+# Alpha 076：行业中性化量价相关
+df <- add_alpha076(alpha_sim_data, industry_col = "IndClass")
+
+# Alpha 079/080：行业中性化价格 delta
+df <- add_alpha079(alpha_sim_data, industry_col = "IndClass")
+df <- add_alpha080(alpha_sim_data, industry_col = "IndClass")
+```
+
+## Alpha 061-080
+
+```{r alpha061_080}
+df <- add_alpha061(alpha_sim_data)   # 必需: volume, vwap
+df <- add_alpha062(alpha_sim_data)   # 必需: high, low, open, volume, vwap
+df <- add_alpha064(alpha_sim_data)   # 必需: high, low, open, volume, vwap
+df <- add_alpha065(alpha_sim_data)   # 必需: open, volume, vwap
+df <- add_alpha066(alpha_sim_data)   # 必需: high, low, open, vwap
+df <- add_alpha068(alpha_sim_data)   # 必需: close, high, low, volume
+df <- add_alpha071(alpha_sim_data)   # 必需: close, low, open, volume, vwap
+df <- add_alpha072(alpha_sim_data)   # 必需: high, low, volume, vwap
+df <- add_alpha073(alpha_sim_data)   # 必需: low, open, vwap
+df <- add_alpha074(alpha_sim_data)   # 必需: close, high, volume, vwap
+df <- add_alpha075(alpha_sim_data)   # 必需: low, volume, vwap
+df <- add_alpha077(alpha_sim_data)   # 必需: high, low, volume, vwap
+df <- add_alpha078(alpha_sim_data)   # 必需: low, volume, vwap
+```
+
+---
+
+# 预处理列 Alpha（081-101）
+
+部分高级 Alpha（082、087-091、093、097、100）需要**预先行业中性化**的列，如 `neut_vwap`、`neut_close` 等。这些列需要在调用前用 `eFactorCraft::add_industry_neutralize()` 生成。
+
+## 预处理示例
+
+```{r preprocess}
+library(eFactorCraft)
+
+# 行业中性化 vwap
+df_neut <- add_industry_neutralize(
+  mkt_data     = alpha_sim_data,
+  factor_col   = "vwap",
+  industry_col = "IndClass",
+  new_col      = "neut_vwap"
+)
+
+# 行业中性化 close
+df_neut <- add_industry_neutralize(
+  mkt_data     = df_neut,
+  factor_col   = "close",
+  industry_col = "IndClass",
+  new_col      = "neut_close"
+)
+
+# 现在可以使用需要预处理列的 Alpha
+df <- add_alpha089(df_neut,
+  neut_vwap_col = "neut_vwap"   # 指定预处理列
+)
+df <- add_alpha091(df_neut,
+  neut_close_col = "neut_close"
+)
+```
+
+## Alpha 081-101
+
+```{r alpha081_101}
+df <- add_alpha081(alpha_sim_data)   # 必需: volume, vwap
+df <- add_alpha083(alpha_sim_data)   # 必需: close, high, low, volume, vwap
+df <- add_alpha084(alpha_sim_data)   # 必需: close, vwap
+df <- add_alpha085(alpha_sim_data)   # 必需: close, high, low, volume
+df <- add_alpha086(alpha_sim_data)   # 必需: close, volume, vwap
+df <- add_alpha088(alpha_sim_data)   # 必需: close, high, low, open, volume
+df <- add_alpha092(alpha_sim_data)   # 必需: close, high, low, open, volume
+df <- add_alpha094(alpha_sim_data)   # 必需: volume, vwap
+df <- add_alpha095(alpha_sim_data)   # 必需: high, low, open, volume
+df <- add_alpha096(alpha_sim_data)   # 必需: close, volume, vwap
+df <- add_alpha098(alpha_sim_data)   # 必需: open, volume, vwap
+df <- add_alpha099(alpha_sim_data)   # 必需: high, low, volume
+df <- add_alpha101(alpha_sim_data)   # 必需: close, high, low, open
+```
+
+---
+
+# 完整流水线示例
+
+与 `eFactorCraft` 结合做 IC 分析：
+
+```{r full_pipeline}
+library(eAlpha101)
+library(eFactorCraft)
+
+data("alpha_sim_data")
+
+# ── 1. 计算多个 Alpha 因子 ────────────────────────────────────
+df <- alpha_sim_data |>
+  add_alpha001() |>
+  add_alpha002() |>
+  add_alpha003() |>
+  add_alpha006() |>
+  add_alpha012()
+
+# ── 2. 生成未来收益标签 ───────────────────────────────────────
+df <- add_next_return(df, close_col = "close", n = c(5, 10))
+
+# ── 3. 去极值 + 标准化 ────────────────────────────────────────
+factor_cols <- c("alpha001", "alpha002", "alpha003", "alpha006", "alpha012")
+df <- add_winsorize(df, factor_cols = factor_cols, probs = c(0.05, 0.95))
+
+std_cols <- paste0("win_", factor_cols)
+df <- add_standardize(df, factor_cols = std_cols)
+
+# ── 4. IC 分析 ────────────────────────────────────────────────
+ic <- ic_analysis(
+  df,
+  factor_cols  = paste0("std_win_", factor_cols),
+  forward_cols = c("forward_5", "forward_10")
+)
+
+ir <- ir_analysis(ic)
+print(ir)
+
+# ── 5. 分层回测（以 alpha001 为例）────────────────────────────
+qa <- quantile_analysis(
+  df,
+  factor_cols  = "std_win_alpha001",
+  forward_cols = c("forward_5", "forward_10"),
+  n_groups     = 5
+)
+
+plot_quantile(qa$std_win_alpha001$quantile_returns,
+              plot_type = "heatmap",
+              title     = "Alpha001 分层收益热力图")
+```
+
+---
+
+# 因子分类速查
+
+## 按所需列分类
+
+### 仅需 `close`
+
+Alpha 009、010、024、046、049、051
+
+### 需要 `close` + `volume`
+
+Alpha 007、012、013、017、021、030、039、043、045
+
+### 需要 `close` + `vwap`
+
+Alpha 032、042、057、084
+
+### 需要 `high` + `volume`
+
+Alpha 015、016、026、040、044
+
+### 需要 OHLC 全部
+
+Alpha 020、028、054、060、088、092、095、101
+
+### 需要行业列（`IndClass`）
+
+Alpha 058、059、063、067、069、070、076、079、080
+
+### 需要 `cap`（市值）
+
+Alpha 056
+
+### 需要预处理列（`neut_*`）
+
+Alpha 082、087、089、090、091、093、097、100
+
+---
+
+# 全量速查表
+
+| 函数 | 必需列 |
+|------|--------|
+| `add_alpha001()` | `close`, `returns` |
+| `add_alpha002()` | `close`, `open`, `volume` |
+| `add_alpha003()` | `open`, `volume` |
+| `add_alpha004()` | `low` |
+| `add_alpha005()` | `close`, `open`, `vwap` |
+| `add_alpha006()` | `open`, `volume` |
+| `add_alpha007()` | `close`, `volume`, `adv20` |
+| `add_alpha008()` | `open`, `returns` |
+| `add_alpha009()` | `close` |
+| `add_alpha010()` | `close` |
+| `add_alpha011()` | `close`, `volume`, `vwap` |
+| `add_alpha012()` | `close`, `volume` |
+| `add_alpha013()` | `close`, `volume` |
+| `add_alpha014()` | `open`, `returns`, `volume` |
+| `add_alpha015()` | `high`, `volume` |
+| `add_alpha016()` | `high`, `volume` |
+| `add_alpha017()` | `close`, `volume` |
+| `add_alpha018()` | `close`, `open` |
+| `add_alpha019()` | `close`, `returns` |
+| `add_alpha020()` | `close`, `high`, `low`, `open` |
+| `add_alpha021()` | `close`, `volume` |
+| `add_alpha022()` | `close`, `high`, `volume` |
+| `add_alpha023()` | `high` |
+| `add_alpha024()` | `close` |
+| `add_alpha025()` | `close`, `high`, `returns`, `volume`, `vwap` |
+| `add_alpha026()` | `high`, `volume` |
+| `add_alpha027()` | `volume`, `vwap` |
+| `add_alpha028()` | `close`, `high`, `low`, `volume` |
+| `add_alpha029()` | `close`, `returns` |
+| `add_alpha030()` | `close`, `volume` |
+| `add_alpha031()` | `close`, `low`, `volume` |
+| `add_alpha032()` | `close`, `vwap` |
+| `add_alpha033()` | `close`, `open` |
+| `add_alpha034()` | `close`, `returns` |
+| `add_alpha035()` | `close`, `high`, `low`, `returns`, `volume` |
+| `add_alpha036()` | `close`, `open`, `returns`, `volume`, `vwap` |
+| `add_alpha037()` | `close`, `open` |
+| `add_alpha038()` | `close`, `open` |
+| `add_alpha039()` | `close`, `returns`, `volume` |
+| `add_alpha040()` | `high`, `volume` |
+| `add_alpha041()` | `high`, `low`, `vwap` |
+| `add_alpha042()` | `close`, `vwap` |
+| `add_alpha043()` | `close`, `volume` |
+| `add_alpha044()` | `high`, `volume` |
+| `add_alpha045()` | `close`, `volume` |
+| `add_alpha046()` | `close` |
+| `add_alpha047()` | `close`, `high`, `volume`, `vwap` |
+| `add_alpha049()` | `close` |
+| `add_alpha050()` | `volume`, `vwap` |
+| `add_alpha051()` | `close` |
+| `add_alpha052()` | `low`, `returns`, `volume` |
+| `add_alpha053()` | `close`, `high`, `low` |
+| `add_alpha054()` | `close`, `high`, `low`, `open` |
+| `add_alpha055()` | `close`, `high`, `low`, `volume` |
+| `add_alpha056()` | `cap`, `returns` |
+| `add_alpha057()` | `close`, `vwap` |
+| `add_alpha058()` | `volume`, `vwap`, `industry`† |
+| `add_alpha059()` | `volume`, `vwap`, `industry`† |
+| `add_alpha060()` | `close`, `high`, `low`, `volume` |
+| `add_alpha061()` | `volume`, `vwap` |
+| `add_alpha062()` | `high`, `low`, `open`, `volume`, `vwap` |
+| `add_alpha063()` | `close`, `open`, `volume`, `vwap`, `industry`† |
+| `add_alpha064()` | `high`, `low`, `open`, `volume`, `vwap` |
+| `add_alpha065()` | `open`, `volume`, `vwap` |
+| `add_alpha066()` | `high`, `low`, `open`, `vwap` |
+| `add_alpha067()` | `high`, `volume`, `vwap`, `industry`† |
+| `add_alpha068()` | `close`, `high`, `low`, `volume` |
+| `add_alpha069()` | `close`, `volume`, `vwap`, `industry`† |
+| `add_alpha070()` | `close`, `volume`, `vwap`, `industry`† |
+| `add_alpha071()` | `close`, `low`, `open`, `volume`, `vwap` |
+| `add_alpha072()` | `high`, `low`, `volume`, `vwap` |
+| `add_alpha073()` | `low`, `open`, `vwap` |
+| `add_alpha074()` | `close`, `high`, `volume`, `vwap` |
+| `add_alpha075()` | `low`, `volume`, `vwap` |
+| `add_alpha076()` | `low`, `volume`, `vwap`, `industry`† |
+| `add_alpha077()` | `high`, `low`, `volume`, `vwap` |
+| `add_alpha078()` | `low`, `volume`, `vwap` |
+| `add_alpha079()` | `close`, `open`, `volume`, `industry`† |
+| `add_alpha080()` | `high`, `open`, `volume`, `industry`† |
+| `add_alpha081()` | `volume`, `vwap` |
+| `add_alpha082()` | `open`, `neut_vol`‡ |
+| `add_alpha083()` | `close`, `high`, `low`, `volume`, `vwap` |
+| `add_alpha084()` | `close`, `vwap` |
+| `add_alpha085()` | `close`, `high`, `low`, `volume` |
+| `add_alpha086()` | `close`, `volume`, `vwap` |
+| `add_alpha087()` | `close`, `vwap`, `neut_adv81`‡ |
+| `add_alpha088()` | `close`, `high`, `low`, `open`, `volume` |
+| `add_alpha089()` | `low`, `volume`, `neut_vwap`‡ |
+| `add_alpha090()` | `close`, `vwap`, `neut_adv90`‡ |
+| `add_alpha091()` | `volume`, `vwap`, `neut_close`‡ |
+| `add_alpha092()` | `close`, `high`, `low`, `open`, `volume` |
+| `add_alpha093()` | `close`, `volume`, `vwap`, `neut_vwap`‡ |
+| `add_alpha094()` | `volume`, `vwap` |
+| `add_alpha095()` | `high`, `low`, `open`, `volume` |
+| `add_alpha096()` | `close`, `volume`, `vwap` |
+| `add_alpha097()` | `low`, `volume`, `neut_mix`‡ |
+| `add_alpha098()` | `open`, `volume`, `vwap` |
+| `add_alpha099()` | `high`, `low`, `volume` |
+| `add_alpha100()` | `close`, `volume`, `neut_diff`‡, `neut_rank`‡ |
+| `add_alpha101()` | `close`, `high`, `low`, `open` |
+
+† 需通过 `industry_col` 参数指定行业列，`alpha_sim_data` 对应列为 `IndClass`。
+
+‡ 需预先用 `eFactorCraft::add_industry_neutralize()` 生成对应的中性化列。

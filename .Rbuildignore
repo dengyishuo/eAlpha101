@@ -31,3 +31,5 @@
 
 # Unit test helper (if present)
 ^tests/testthat\.R$
+^data-raw$
+^LICENSE\.md$

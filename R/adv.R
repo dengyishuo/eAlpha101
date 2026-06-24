@@ -4,7 +4,7 @@
 #' specified window length for each stock. The calculation uses a right-aligned
 #' window (including the current day) and fills missing values with NA.
 #'
-#' @param data A data frame with columns: code, date, close, volume.
+#' @param mkt_data A data frame with columns: code, date, close, volume.
 #' @param n Window length (number of days). Default 20.
 #' @param close_col Name of the close price column (default "close").
 #' @param volume_col Name of the volume column (default "volume").
@@ -23,10 +23,10 @@
 #'   close = rnorm(200, 100, 10),
 #'   volume = rnorm(200, 1e6, 2e5)
 #' )
-#' df <- adv(df, n = 20, append = TRUE)
+#' mkt_data <- adv(mkt_data, n = 20, append = TRUE)
 #' head(df)
 #' }
-adv <- function(data,
+adv <- function(mkt_data,
                 n = 20,
                 close_col = "close",
                 volume_col = "volume",
@@ -40,7 +40,7 @@ adv <- function(data,
   adv_col <- paste0("adv_", n)
 
   # 计算美元交易额并滚动平均（右对齐）
-  res <- data %>%
+  res <- mkt_data %>%
     dplyr::arrange(code, date) %>%
     dplyr::group_by(code) %>%
     dplyr::mutate(
