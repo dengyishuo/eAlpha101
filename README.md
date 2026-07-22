@@ -2,6 +2,27 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+> eQuant-R 因子层 — WorldQuant 101 Alpha 因子引擎
+
+---
+
+## 在 eQuant 生态中的角色
+
+| | |
+|---|---|
+| **层级** | 因子层（Alpha 因子） |
+| **上游依赖** | eTTR（核心：依赖其 `ts_sum`, `ts_rank`, `correlation`, `decay_linear` 等时序原语） |
+| **下游调用** | eFactorCraft, eBacktestCraft |
+| **生态定位** | 与 eTTR（技术指标）、eClassic（经典因子）并列构成因子层的三大支柱。100+ Alpha 因子的标准化实现，输出长格式面板数据可直接进入 eFactorCraft 做预处理/IC/IR/分层回测，或进入 eBacktestCraft 做策略回测 |
+
+```
+eAlpha101 (因子层: 101 Alpha 因子)
+  ├── 依赖 eTTR 时序原语 (ts_sum, ts_rank, covariance, decay_linear ...)
+  ├── 完整复现 WorldQuant 101 Alphas (add_alpha001 ~ add_alpha101)
+  ├── 内置工具: adv() 平均成交额
+  └── 被依赖: eFactorCraft → eBacktestCraft
+```
+
 ---
 
 # 一、中文说明
@@ -74,6 +95,12 @@ head(result$alpha001)
 - R >= 3.5.0
 - 依赖：data.table, xts, eTTR, zoo
 
+## 相关包
+
+- [eTTR](../eTTR/) — 核心依赖，提供时序计算原语
+- [eClassic](../eClassic/) — 经典因子（同属因子层）
+- [eFactorCraft](../eFactorCraft/) — 因子工程，消费 Alpha 因子做预处理和评价
+
 ## 作者
 邓一硕
 GitHub：dengyishuo
@@ -83,7 +110,7 @@ GitHub：dengyishuo
 # 二、English Version
 
 ## Project Introduction
-**eAlpha101** is an R package for computing the **101 quantitative Alpha factors** from WorldQuant’s classic research paper.
+**eAlpha101** is an R package for computing the **101 quantitative Alpha factors** from WorldQuant's classic research paper.
 Built on high-performance backends including `data.table`, `eTTR`, and `xts`, it supports fast factor generation for stocks, futures, and other instruments.
 
 All `add_alpha*()` functions follow **unified parameters and output structure**, and can be directly integrated with the `eFactor` ecosystem for IC analysis, quantile portfolios, industry neutralization, and multi-factor modeling.
