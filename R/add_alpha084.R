@@ -39,7 +39,7 @@ add_alpha084 <- function(mkt_data,
       .diff84  = .data[[vwap_col]] - .mx_vw15,
       .tsr84   = ts_rank(.diff84, 21),
       .dc5     = delta(.data[[close_col]], 5),
-      alpha084 = signedpower(.tsr84, .dc5)
+      alpha084 = signed_power(.tsr84, .dc5)
     ) %>%
     dplyr::ungroup() %>%
     dplyr::select(-.mx_vw15, -.diff84, -.tsr84, -.dc5)

@@ -32,7 +32,7 @@ add_alpha001 <- function(mkt_data,
         ts_stddev(.data[[returns_col]], 20), # use rolling std when negative return
         .data[[close_col]]                   # otherwise use close price directly
       ),
-      cond2    = signedpower(cond, 2),       # signed square to preserve direction
+      cond2    = signed_power(cond, 2),       # signed square to preserve direction
       argmax_pos = ts_argmax(cond2, 5)       # position of max over 5-day window
     ) %>%
     dplyr::ungroup() %>%

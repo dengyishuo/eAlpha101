@@ -7,6 +7,6 @@
 #' @param a Exponent (numeric, can be fractional).
 #' @return Numeric vector with signed power transformation.
 #' @export
-signedpower <- function(x, a) {
+signed_power <- function(x, a) {
   sign(x) * (abs(x)^a)
 }
